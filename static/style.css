@@ -1,0 +1,112 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f6f9;
+    margin: 0;
+    padding: 30px 15px;
+    color: #333;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+    margin-top: 0;
+    color: #2c3e50;
+    font-size: 26px;
+}
+
+h2 {
+    color: #7f8c8d;
+    font-size: 18px;
+    margin-top: -8px;
+    margin-bottom: 25px;
+    font-weight: normal;
+}
+
+.info-card {
+    background: #edf2f7;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.info-card p {
+    margin: 6px 0;
+}
+
+.links {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-block;
+    padding: 8px 14px;
+    background: #3182ce;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background: #2b6cb0;
+}
+
+.btn.refresh {
+    background: #38a169;
+}
+
+.btn.refresh:hover {
+    background: #2f855a;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badge.current {
+    background: #4a5568;
+    color: #fff;
+}
+
+.badge.active {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.badge.offline {
+    background: #fed7d7;
+    color: #742a2a;
+}
+
+.nodes-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.nodes-table th, .nodes-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.nodes-table th {
+    background: #f7fafc;
+    color: #4a5568;
+    font-weight: 600;
+}

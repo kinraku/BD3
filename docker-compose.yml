@@ -1,0 +1,179 @@
+services:
+  etcd-1:
+    image: quay.io/coreos/etcd:v3.7.1
+    container_name: lab3-etcd-1
+    volumes:
+      - "./data/etcd-1:/etcd-data"
+    ports:
+      - "2371:2379"
+    command:
+      # путь до бинарника etcd
+      - /usr/local/bin/etcd
+      # устанавливаем место с данными как в volumes
+      - --data-dir=/etcd-data
+      # название узла, должно быть уникальным в рамках кластера
+      - --name
+      - etcd-1
+      # адреса для взаимодействия других узлов etcd с данным
+      - --initial-advertise-peer-urls
+      - http://etcd-1:2380
+      # настройка HTTP-listener-а, принимающего запросы от других узлов etcd
+      - --listen-peer-urls
+      - http://0.0.0.0:2380
+      # адреса для взаимодействия клиентов с etcd
+      - --advertise-client-urls
+      - http://etcd-1:2379,http://localhost:2371
+      # настройка HTTP-listener-а, принимающего запросы от клиентов
+      - --listen-client-urls
+      - http://0.0.0.0:2379
+      # конфигурация кластера, здесь перечисляются адреса для первоначального
+      # подключения данного узла к другим узлам etcd
+      - --initial-cluster
+      - etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+      - --initial-cluster-token
+      - etcd-cluster
+      - --initial-cluster-state
+      - new
+
+  etcd-2:
+    image: quay.io/coreos/etcd:v3.7.1
+    container_name: lab3-etcd-2
+    volumes:
+      - "./data/etcd-2:/etcd-data"
+    ports:
+      - "2372:2379"
+    command:
+      # путь до бинарника etcd
+      - /usr/local/bin/etcd
+      # устанавливаем место с данными как в volumes
+      - --data-dir=/etcd-data
+      # название узла, должно быть уникальным в рамках кластера
+      - --name
+      - etcd-2
+      # адреса для взаимодействия других узлов etcd с данным
+      - --initial-advertise-peer-urls
+      - http://etcd-2:2380
+      # настройка HTTP-listener-а, принимающего запросы от других узлов etcd
+      - --listen-peer-urls
+      - http://0.0.0.0:2380
+      # адреса для взаимодействия клиентов с etcd
+      - --advertise-client-urls
+      - http://etcd-2:2379,http://localhost:2372
+      # настройка HTTP-listener-а, принимающего запросы от клиентов
+      - --listen-client-urls
+      - http://0.0.0.0:2379
+      # конфигурация кластера, здесь перечисляются адреса для первоначального
+      # подключения данного узла к другим узлам etcd
+      - --initial-cluster
+      - etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+      - --initial-cluster-token
+      - etcd-cluster
+      - --initial-cluster-state
+      - new
+
+  etcd-3:
+    image: quay.io/coreos/etcd:v3.7.1
+    container_name: lab3-etcd-3
+    volumes:
+      - "./data/etcd-3:/etcd-data"
+    ports:
+      - "2373:2379"
+    command:
+      # путь до бинарника etcd
+      - /usr/local/bin/etcd
+      # устанавливаем место с данными как в volumes
+      - --data-dir=/etcd-data
+      # название узла, должно быть уникальным в рамках кластера
+      - --name
+      - etcd-3
+      # адреса для взаимодействия других узлов etcd с данным
+      - --initial-advertise-peer-urls
+      - http://etcd-3:2380
+      # настройка HTTP-listener-а, принимающего запросы от других узлов etcd
+      - --listen-peer-urls
+      - http://0.0.0.0:2380
+      # адреса для взаимодействия клиентов с etcd
+      - --advertise-client-urls
+      - http://etcd-3:2379,http://localhost:2373
+      # настройка HTTP-listener-а, принимающего запросы от клиентов
+      - --listen-client-urls
+      - http://0.0.0.0:2379
+      # конфигурация кластера, здесь перечисляются адреса для первоначального
+      # подключения данного узла к другим узлам etcd
+      - --initial-cluster
+      - etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+      - --initial-cluster-token
+      - etcd-cluster
+      - --initial-cluster-state
+      - new
+
+  app-1:
+    build: .
+    container_name: lab3-app-1
+    hostname: app-1
+    environment:
+      - NODE_ID=app-1
+      - PORT=8000
+      - ETCD_ENDPOINTS=http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379
+      - HEARTBEAT_TTL=4
+      - HEARTBEAT_INTERVAL=1.5
+    ports:
+      - "8001:8000"
+    depends_on:
+      - etcd-1
+      - etcd-2
+      - etcd-3
+
+  app-2:
+    build: .
+    container_name: lab3-app-2
+    hostname: app-2
+    environment:
+      - NODE_ID=app-2
+      - PORT=8000
+      - ETCD_ENDPOINTS=http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379
+      - HEARTBEAT_TTL=4
+      - HEARTBEAT_INTERVAL=1.5
+    ports:
+      - "8002:8000"
+    depends_on:
+      - etcd-1
+      - etcd-2
+      - etcd-3
+
+  app-3:
+    build: .
+    container_name: lab3-app-3
+    hostname: app-3
+    environment:
+      - NODE_ID=app-3
+      - PORT=8000
+      - ETCD_ENDPOINTS=http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379
+      - HEARTBEAT_TTL=4
+      - HEARTBEAT_INTERVAL=1.5
+    ports:
+      - "8003:8000"
+    depends_on:
+      - etcd-1
+      - etcd-2
+      - etcd-3
+
+  # Узел для демонстрации сценария динамического добавления нового экземпляра в кластер
+  app-4:
+    build: .
+    container_name: lab3-app-4
+    hostname: app-4
+    environment:
+      - NODE_ID=app-4
+      - PORT=8000
+      - ETCD_ENDPOINTS=http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379
+      - HEARTBEAT_TTL=4
+      - HEARTBEAT_INTERVAL=1.5
+    ports:
+      - "8004:8000"
+    depends_on:
+      - etcd-1
+      - etcd-2
+      - etcd-3
+    profiles:
+      - manual
