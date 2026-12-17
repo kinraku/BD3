@@ -87,4 +87,7 @@ class EtcdClient:
     def keep_alive(self, lease_id):
         """Продление срока действия lease (heartbeat)."""
         payload = {"ID": int(lease_id)}
-        return self._request("/v3/lease/keepalive", payload)
+        response = self._request("/v3/lease/keepalive", payload)
+        if int(response.get("result", {}).get("TTL", 0)) <= 0:
+            raise RuntimeError("Lease expired, registration required")
+        return response

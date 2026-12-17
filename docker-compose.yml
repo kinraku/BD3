@@ -115,6 +115,7 @@ services:
       - NODE_ID=app-1
       - PORT=8000
       - ETCD_ENDPOINTS=http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379
+      - NODES_PREFIX=${NODES_PREFIX:-/nodes}
       - HEARTBEAT_TTL=4
       - HEARTBEAT_INTERVAL=1.5
     ports:
@@ -132,6 +133,7 @@ services:
       - NODE_ID=app-2
       - PORT=8000
       - ETCD_ENDPOINTS=http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379
+      - NODES_PREFIX=${NODES_PREFIX:-/nodes}
       - HEARTBEAT_TTL=4
       - HEARTBEAT_INTERVAL=1.5
     ports:
@@ -149,6 +151,7 @@ services:
       - NODE_ID=app-3
       - PORT=8000
       - ETCD_ENDPOINTS=http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379
+      - NODES_PREFIX=${NODES_PREFIX:-/nodes}
       - HEARTBEAT_TTL=4
       - HEARTBEAT_INTERVAL=1.5
     ports:
@@ -167,6 +170,7 @@ services:
       - NODE_ID=app-4
       - PORT=8000
       - ETCD_ENDPOINTS=http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379
+      - NODES_PREFIX=${NODES_PREFIX:-/nodes}
       - HEARTBEAT_TTL=4
       - HEARTBEAT_INTERVAL=1.5
     ports:

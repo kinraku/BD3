@@ -11,6 +11,7 @@ app = Flask(__name__, template_folder=".")
 
 NODE_ID = os.getenv("NODE_ID", socket.gethostname())
 PORT = int(os.getenv("PORT", 8000))
+NODES_PREFIX = os.getenv("NODES_PREFIX", "/nodes").rstrip("/")
 ETCD_ENDPOINTS = os.getenv("ETCD_ENDPOINTS", "http://etcd-1:2379,http://etcd-2:2379,http://etcd-3:2379")
 HEARTBEAT_TTL = int(os.getenv("HEARTBEAT_TTL", 4))
 HEARTBEAT_INTERVAL = float(os.getenv("HEARTBEAT_INTERVAL", 1.5))
@@ -25,21 +26,20 @@ def register_all_node():
     Инициализирующая процедура при старте приложения:
     Регистрирует узел в персистентном списке всех узлов кластера (без lease).
     """
-    for attempt in range(15):
+    while True:
         try:
             node_data = {
                 "node_id": NODE_ID,
                 "hostname": socket.gethostname(),
                 "registered_at": time.strftime("%Y-%m-%d %H:%M:%S")
             }
-            key = f"/nodes/all/{NODE_ID}"
+            key = f"{NODES_PREFIX}/all/{NODE_ID}"
             etcd.put(key, json.dumps(node_data))
             logging.info(f"Node {NODE_ID} successfully registered in all nodes list: {key}")
             return
         except Exception as e:
-            logging.warning(f"Waiting for etcd to be ready (attempt {attempt + 1}/15)... ({e})")
+            logging.warning(f"Waiting for etcd to be ready: {e}")
             time.sleep(2)
-    logging.error("Failed to register node in etcd after 15 attempts.")
 
 def heartbeat_worker():
     """
@@ -53,7 +53,7 @@ def heartbeat_worker():
         try:
             if current_lease_id is None:
                 current_lease_id = etcd.grant_lease(HEARTBEAT_TTL)
-                key = f"/nodes/active/{NODE_ID}"
+                key = f"{NODES_PREFIX}/active/{NODE_ID}"
                 data = {
                     "node_id": NODE_ID,
                     "active_since": time.strftime("%Y-%m-%d %H:%M:%S")
@@ -72,7 +72,7 @@ def heartbeat_worker():
 @app.route("/nodes/all")
 def get_all_nodes():
     try:
-        raw_nodes = etcd.get_prefix("/nodes/all/")
+        raw_nodes = etcd.get_prefix(f"{NODES_PREFIX}/all/")
         nodes = []
         for val in raw_nodes.values():
             try:
@@ -91,7 +91,7 @@ def get_all_nodes():
 @app.route("/nodes/active")
 def get_active_nodes():
     try:
-        raw_active = etcd.get_prefix("/nodes/active/")
+        raw_active = etcd.get_prefix(f"{NODES_PREFIX}/active/")
         active_nodes = []
         for val in raw_active.values():
             try:
